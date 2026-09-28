@@ -23,9 +23,15 @@ local function read_vault_registry()
   for _, v in ipairs(parsed or {}) do
     if v.name and v.path then
       local entry = { name = v.name, path = vim.fn.expand(v.path) }
-      if v.notes_subdir then entry.notes_subdir = v.notes_subdir end
-      if v.templates_subdir then entry.templates_subdir = v.templates_subdir end
-      if v.id_strategy then entry.id_strategy = v.id_strategy end
+      if v.notes_subdir then
+        entry.notes_subdir = v.notes_subdir
+      end
+      if v.templates_subdir then
+        entry.templates_subdir = v.templates_subdir
+      end
+      if v.id_strategy then
+        entry.id_strategy = v.id_strategy
+      end
       table.insert(vaults, entry)
     end
   end
@@ -38,9 +44,15 @@ local function write_vault_registry(vaults)
   local out = {}
   for _, v in ipairs(vaults) do
     local entry = { name = v.name, path = v.path }
-    if v.notes_subdir then entry.notes_subdir = v.notes_subdir end
-    if v.templates_subdir then entry.templates_subdir = v.templates_subdir end
-    if v.id_strategy then entry.id_strategy = v.id_strategy end
+    if v.notes_subdir then
+      entry.notes_subdir = v.notes_subdir
+    end
+    if v.templates_subdir then
+      entry.templates_subdir = v.templates_subdir
+    end
+    if v.id_strategy then
+      entry.id_strategy = v.id_strategy
+    end
     table.insert(out, entry)
   end
 
@@ -118,7 +130,12 @@ local function register_new_vault()
       if dir_exists then
         local has_obsidian = vim.fn.isdirectory(path .. "/.obsidian") == 1
         if not has_obsidian then
-          vim.notify("[obsidian] Directory '" .. path .. "' exists but is not an Obsidian vault. Pick an empty or non-existent path to create a new one.", vim.log.levels.ERROR)
+          vim.notify(
+            "[obsidian] Directory '"
+              .. path
+              .. "' exists but is not an Obsidian vault. Pick an empty or non-existent path to create a new one.",
+            vim.log.levels.ERROR
+          )
           return
         end
         -- Existing Obsidian vault — adopt it
@@ -222,7 +239,9 @@ local function edit_vault()
         break
       end
     end
-    if not idx then return end
+    if not idx then
+      return
+    end
 
     local v = vaults[idx]
 
@@ -241,7 +260,9 @@ local function edit_vault()
       prompt = "Notes subdir (current: " .. current_notes .. "):",
       default = current_notes,
     }, function(notes_subdir)
-      if not notes_subdir then return end
+      if not notes_subdir then
+        return
+      end
       v.notes_subdir = notes_subdir ~= "limbus" and notes_subdir or nil
 
       -- Ask for templates_subdir
@@ -249,7 +270,9 @@ local function edit_vault()
         prompt = "Templates subdir (current: " .. current_templates .. "):",
         default = current_templates,
       }, function(templates_subdir)
-        if not templates_subdir then return end
+        if not templates_subdir then
+          return
+        end
         v.templates_subdir = templates_subdir ~= "templates" and templates_subdir or nil
 
         -- Ask for id_strategy
@@ -257,13 +280,17 @@ local function edit_vault()
           prompt = "ID strategy:",
           default = current_id == "zettel" and 1 or 2,
         }, function(id_choice)
-          if not id_choice then return end
+          if not id_choice then
+            return
+          end
           local strategy = id_choice == "zettel (timestamp-slug)" and "zettel" or "slug"
           v.id_strategy = strategy ~= "zettel" and strategy or nil
 
           write_vault_registry(vaults)
           vim.notify(
-            "[obsidian] Vault '" .. v.name .. "' updated: notes="
+            "[obsidian] Vault '"
+              .. v.name
+              .. "' updated: notes="
               .. (v.notes_subdir or "limbus")
               .. " | templates="
               .. (v.templates_subdir or "templates")
@@ -390,29 +417,35 @@ return {
           local ctx = resolve_vault_context()
 
           -- Step 1: Choose note type
-          vim.ui.select({ "Nota vacía", "Desde template" }, {
-            prompt = "¿Qué tipo de nota?",
+          vim.ui.select({ "Empty note", "From template" }, {
+            prompt = "What type of note?",
           }, function(type_choice)
-            if not type_choice then return end
+            if not type_choice then
+              return
+            end
 
             -- Step 2: Choose ID strategy
-            vim.ui.select({ "Con timestamp (zettelkasten)", "Sin timestamp (slug)" }, {
-              prompt = "Formato del nombre:",
+            vim.ui.select({ "With timestamp (zettelkasten)", "Without timestamp (slug)" }, {
+              prompt = "Format name:",
             }, function(id_choice)
-              if not id_choice then return end
+              if not id_choice then
+                return
+              end
 
-              local id_strategy = id_choice == "Sin timestamp (slug)" and "slug" or "zettel"
+              local id_strategy = id_choice == "With timestamp (slug)" and "slug" or "zettel"
 
               -- Step 3: Ask for title
               local title = vim.fn.input("Note title: ")
-              if not title or title == "" then return end
+              if not title or title == "" then
+                return
+              end
 
               local note_id = generate_note_id(title, id_strategy)
 
               -- =========================
               -- TEMPLATE MODE
               -- =========================
-              if type_choice == "Desde template" then
+              if type_choice == "From template" then
                 local scan = require("plenary.scandir")
 
                 local templates = scan.scan_dir(ctx.template_dir, {
@@ -435,9 +468,11 @@ return {
                 end
 
                 vim.ui.select(template_names, {
-                  prompt = "Selecciona template",
+                  prompt = "Select template",
                 }, function(selected_template)
-                  if not selected_template then return end
+                  if not selected_template then
+                    return
+                  end
 
                   local note_path = ctx.notes_dir .. "/" .. note_id .. ".md"
                   local template_path = template_map[selected_template]
@@ -451,7 +486,7 @@ return {
 
                   local file = io.open(note_path, "w")
                   if not file then
-                    vim.notify("Error creando nota", vim.log.levels.ERROR)
+                    vim.notify("Error creating note", vim.log.levels.ERROR)
                     return
                   end
 
@@ -501,7 +536,7 @@ return {
                   vim.cmd("edit " .. note_path)
                   vim.notify("✓ Note created: " .. note_id)
                 else
-                  vim.notify("Error creando nota", vim.log.levels.ERROR)
+                  vim.notify("Error creating note", vim.log.levels.ERROR)
                 end
               end
             end)
@@ -663,18 +698,22 @@ return {
           local title = vim.trim(todo_text)
 
           -- Step 1: Choose note type
-          vim.ui.select({ "Nota vacía", "Desde template" }, {
-            prompt = "¿Qué tipo de nota?",
+          vim.ui.select({ "Empty note", "From template" }, {
+            prompt = "What type of note?",
           }, function(type_choice)
-            if not type_choice then return end
+            if not type_choice then
+              return
+            end
 
-            -- Step 2: Choose ID strategy
-            vim.ui.select({ "Con timestamp (zettelkasten)", "Sin timestamp (slug)" }, {
-              prompt = "Formato del nombre:",
-            }, function(id_choice)
-              if not id_choice then return end
+              -- Step 2: Choose ID strategy
+              vim.ui.select({ "With timestamp (zettelkasten)", "Without timestamp (slug)" }, {
+                prompt = "Name format:",
+              }, function(id_choice)
+              if not id_choice then
+                return
+              end
 
-              local id_strategy = id_choice == "Sin timestamp (slug)" and "slug" or "zettel"
+              local id_strategy = id_choice == "Without timestamp (slug)" and "slug" or "zettel"
               local note_id = generate_note_id(title, id_strategy)
               local note_path = ctx.notes_dir .. "/" .. note_id .. ".md"
 
@@ -688,7 +727,7 @@ return {
               -- =========================
               -- TEMPLATE MODE
               -- =========================
-              if type_choice == "Desde template" then
+              if type_choice == "From template" then
                 create_wikilink()
                 local scan = require("plenary.scandir")
 
@@ -712,9 +751,11 @@ return {
                 end
 
                 vim.ui.select(template_names, {
-                  prompt = "Selecciona template",
+                  prompt = "Select template",
                 }, function(selected_template)
-                  if not selected_template then return end
+                  if not selected_template then
+                    return
+                  end
 
                   local template_path = template_map[selected_template]
 
