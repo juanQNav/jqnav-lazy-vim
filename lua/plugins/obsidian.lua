@@ -432,7 +432,7 @@ return {
                 return
               end
 
-              local id_strategy = id_choice == "With timestamp (slug)" and "slug" or "zettel"
+              local id_strategy = id_choice == "Without timestamp (slug)" and "slug" or "zettel"
 
               -- Step 3: Ask for title
               local title = vim.fn.input("Note title: ")
@@ -705,10 +705,10 @@ return {
               return
             end
 
-              -- Step 2: Choose ID strategy
-              vim.ui.select({ "With timestamp (zettelkasten)", "Without timestamp (slug)" }, {
-                prompt = "Name format:",
-              }, function(id_choice)
+            -- Step 2: Choose ID strategy
+            vim.ui.select({ "With timestamp (zettelkasten)", "Without timestamp (slug)" }, {
+              prompt = "Name format:",
+            }, function(id_choice)
               if not id_choice then
                 return
               end
