@@ -371,9 +371,13 @@ end
 local function generate_note_id(title, strategy)
   local suffix = ""
   if title and title ~= "" then
-    suffix = title:gsub(" ", "-"):gsub("[^A-Za-z0-9-]", ""):lower()
+    suffix = title:gsub(" ", "-"):gsub("[^A-Za-z0-9-]", "")
   else
     suffix = tostring(math.random(1000, 9999))
+  end
+
+  if strategy == "zettel" then
+    suffix = suffix:lower()
   end
 
   if strategy == "slug" then
@@ -687,7 +691,7 @@ return {
         function()
           local line = vim.api.nvim_get_current_line()
           local todo_text = line:match("^%- %[ %] #TODO:%s*([^.]*)")
-          local rest_text = line:match("^%- %[ %] #TODO:%s*[^.]*([.].*)$")
+          local rest_text = line:match("^%- %[ %] #TODO:%s*[^.]*([.].*)$") or ""
 
           if not todo_text or todo_text == "" then
             vim.notify("No #TODO: found on current line", vim.log.levels.WARN)
