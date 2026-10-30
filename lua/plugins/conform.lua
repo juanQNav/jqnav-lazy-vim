@@ -42,7 +42,7 @@ return {
       jsonc = {},
       yaml = { "prettier" },
       markdown = { "prettier" },
-      tex = { "latexindent" },
+      tex = { "tex-fmt" },
       -- Explicity exclude Python
       python = has_ruff() and { "ruff_format", "ruff_organize_imports" } or {},
       java = { "google-java-format" },
