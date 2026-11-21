@@ -69,7 +69,14 @@ return {
       sections = {
         lualine_a = { { "mode", icon = "󰄛" } },
         lualine_b = { "branch", "diff" },
-        lualine_c = { "filename" },
+        lualine_c = {
+          "filename",
+          {
+            function()
+              return os.date("%H:%M:%S")
+            end,
+          },
+        },
         lualine_x = { "encoding", "filetype" },
         lualine_y = { "progress" },
         lualine_z = { "location" },
