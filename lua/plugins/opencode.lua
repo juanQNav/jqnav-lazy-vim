@@ -1,4 +1,4 @@
-local opencode_cmd = "opencode --port --agent gentle-orchestrator"
+local opencode_cmd = "opencode"
 local snacks_terminal_opts = {
   win = {
     position = "right",
